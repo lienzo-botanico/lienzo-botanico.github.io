@@ -119,6 +119,7 @@ button:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
 @media(max-width:640px){.mesabar p{font-size:12.5px;padding:5px 12px}.mesabar .row{flex-wrap:nowrap}.mesabar button{min-height:40px;padding:0 14px;font-size:14px}.mesabar .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.mesabar .sm{display:inline}}
 .gift{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:3;margin:0;padding:8px 18px;border-radius:999px;background:rgba(12,7,18,.62);color:#ffd6e4;font-size:14px;backdrop-filter:blur(6px);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .gift b{font:400 21px "Caveat Brush",cursive;color:#f6ea6a;font-weight:400}
+.gift{}@media(max-width:640px){.gift{font-size:12.5px;padding:6px 12px;top:10px}.gift b{font-size:17px}}
 .lightbg .gift{background:rgba(255,255,255,.7);color:#5a2040}.lightbg .gift b{color:#8a1f4a}
 .viewer #edit,.viewer #bgbtn{display:none!important}
 .sharebox{margin-top:8px}.sharebox input{width:100%;min-height:40px;border-radius:12px;border:1px solid rgba(255,240,230,.3);background:rgba(255,255,255,.08);color:inherit;font:500 13px "JetBrains Mono",ui-monospace,monospace;padding:0 12px}
@@ -165,7 +166,7 @@ button:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
 const $=id=>document.getElementById(id),cv=$('c');let ctx=cv.getContext('2d');
 const TAU=Math.PI*2,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lrng=s=>{s=(Math.abs(s|0)%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647};
-const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>1-(1-x)**3,back=x=>{const c=1.6;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
+const sst=(a,b,x)=>{const v=Math.min(1,Math.max(0,(x-a)/(b-a)));return v*v*(3-2*v)},lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>1-(1-x)**3,back=x=>{const c=1.6;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
 const cop=n=>'$'+n.toLocaleString('es-CO');
 
 /* ---------- the glyph painter: paint shapes into a tiny buffer, then write one letter per cell ---------- */
@@ -426,12 +427,12 @@ function door(t){if(-cam.z<NEAR)return;const brick='#4a2a22',grn='#14302a',fade=
   for(const[px0,pz0,k,sz]of POTS.slice().sort((a,b)=>b[1]-a[1])){const spr=cluSpr({k,kind:'pot',pc:'#c8683a',v:1});if(!spr)continue;const[x,y,sc]=proj(px0,0,pz0),kk=sz*sc/55;X.drawImage(spr,x-75*kk,y-190*kk,150*kk,196*kk)}}
 /* ---------- the finale: your bouquet grows among the stars ---------- */
 const doneAt=n=>3.2+n*(S.stg||Math.min(.38,4/Math.max(1,n)))+.8;
-function lay(){const land=W/H>1.15;if(S.lay==='mesa')return mesaLay();
+function lay(){const land=W/H>1.15;if(S.lay==='mesa')return mesaLay();if(!S.snap&&S.hb<1)return heroLay();
   if(S.snap){if(land){const Sz=Math.min(W*.45,H*.62);return{cx:W/2,wy:H*.12+Sz*1.04,Sz}}const Sz=Math.min(W*.78,H*.4);return{cx:W/2,wy:H*.62,Sz}}
-  if(land){const Sz=Math.min(W*.42,H*.62);return{cx:W*.36,wy:H*.06+Sz*1.04,Sz,lx:W*.6,ly:H*.16,lw:Math.min(W*.32,S.snap?900:520),lmax:S.snap?H*.7:H*.52}}
+  if(land){const Sz=Math.min(W*.46,H*.68);return{cx:W*.36,wy:H*.05+Sz*1.04,Sz,lx:W*.6,ly:H*.16,lw:Math.min(W*.32,S.snap?900:520),lmax:S.snap?H*.7:H*.52}}
   if(S.snap){const Sz=Math.min(W*.92,H*.38),wy=H*.6;return{cx:W/2,wy,Sz,lx:W*.1,ly:wy+Sz*.42,lw:W*.8,lmax:H*.97-(wy+Sz*.42)}}
   const Sz=Math.min(W*.68,H*.31),wy=H*.04+Sz*1.12;return{cx:W/2,wy,Sz,lx:W*.08,ly:wy+Sz*.4,lw:W*.84,lmax:H-(wy+Sz*.4)-(W<=640?272:290)}}
-function finale(t,eo){const e=eo??(reduce?99:t-S.finalT),n=S.bq.length,q=lrng(11),Lo=lay();
+function finale(t,eo){const e=eo??(reduce?99:t-S.finalT),n=S.bq.length,q=lrng(11);{const dn=doneAt(n);S.hb=S.snap||reduce?1:clamp((e-dn-.3)/1.3,0,1);S.hz=S.snap||reduce?1:lerp(1.8,1,sst(1.2,dn-1,e))}const Lo=lay();
   if(!S.snap)for(let k=0;k<180;k++){const x=q()*W,y=q()*H,s=q(),tw=.35+.65*Math.abs(Math.sin(t*(.4+s)+k));P(E(x,y,cw*.55,ch*.3),`rgba(${STARC},${(.2+s*.5)*tw})`)}
   const{Sz,cx,wy}=Lo,fl=[],gr=[];S.bq.forEach((k,i)=>(FD[k].g?gr:fl).push({k,i}));
   const seq=[...fl,...gr],pos=seq.map((o,j)=>{const r=Math.sqrt((j+.5)/n),a=j*2.39996;return{...o,j,x:cx+Math.cos(a)*r*Sz*.4,y:wy-Sz*.52+Math.sin(a)*r*Sz*.26-(1-r)*Sz*.1,a:lrng(o.i*53+9)()*TAU}});
@@ -527,7 +528,8 @@ function take(k,from,delay=0){if(S.bq.length>=30){live('tu canasta ya tiene 30 f
 function takeRamo(i){const s=ST.find(x=>x.rm===i);S.paper=RAMOS[i].p;if(RAMOS[i].r)S.ribbon=RAMOS[i].r;let n=0;RAMOS[i].k.forEach((k,j)=>{if(take(k,s,j*.12))n++});save();ui();live(`${RAMOS[i].n} en tu canasta`)}
 function show(scene,keep){S.scene=scene;if(scene!=='shop'){CAT.pet=0;purr(0)}const sh=scene==='shop';$('intro').hidden=scene!=='door';$('armar').hidden=!sh||!S.bq.length;$('vac').hidden=!sh||!S.bq.length;$('bpanel').hidden=true;$('hint').hidden=!sh;$('brand').hidden=!sh;$('end').hidden=true;$('card').hidden=true;$('mesabar').hidden=scene!=='mesa';$('gift').hidden=!(S.view&&scene==='final');$('sharebox').hidden=true;$('walk').hidden=!sh;$('exit').hidden=!sh;hover=kb=null;if(!keep)S.fadeT=performance.now()/1000;if(scene==='door'&&!keep){cam.z=tgt.z=doorZ();cam.yaw=tgt.yaw=0}}
 function enter(){if(S.scene!=='door'||S.enterT)return;$('intro').hidden=true;S.enterT=performance.now()/1000;if(reduce){S.enterT=0;cam.z=tgt.z=.45;show('shop')}}
-function armar(){$('edit').textContent=S.letter.trim()?'Editar la carta':'Escribir la carta';if(!S.bq.length)return;show('final');S.finalT=performance.now()/1000;const n=S.bq.length;S.typeT=S.finalT+doneAt(n)+.4;$('sum').textContent=sumText()}
+function heroLay(){const hb=S.hb;S.hb=1;const L=lay();S.hb=hb;const land=W>=H,z=S.hz||1,Sz0=(land?Math.min(W*.46,H*.68):Math.min(W*.88,H*.4))*z,wy0=(land?H*.43:H*.38)+Sz0*.45,b=ease(hb);return{...L,cx:lerp(W/2,L.cx,b),wy:lerp(wy0,L.wy,b),Sz:lerp(Sz0,L.Sz,b)}}
+function armar(){S.stg=clamp(10/Math.max(1,S.bq.length),.3,.6);$('edit').textContent=S.letter.trim()?'Editar la carta':'Escribir la carta';if(!S.bq.length)return;show('final');S.finalT=performance.now()/1000;const n=S.bq.length;S.typeT=S.finalT+doneAt(n)+1.9;$('sum').textContent=sumText()}
 $('enter').addEventListener('click',enter);$('armar').addEventListener('click',()=>{if(!S.bq.length)return;$('bpanel').hidden=true;show('mesa');live('mesa de papeles y cintas')});
 $('again').addEventListener('click',()=>{S.finalT=performance.now()/1000;$('end').hidden=true});$('back').addEventListener('click',()=>{if(S.view)leaveView();else show('shop')});
 
@@ -606,8 +608,8 @@ function frame(t){if(!cols)return;const fin0=S.scene==='final';X=C1;C1.setTransf
   if(S.scene==='door'&&S.enterT&&cam.z>-.05){S.enterT=0;show('shop',1)}
   let fin=null;if(S.scene==='final')fin=finale(t);else if(S.scene==='mesa')mesaDraw(t);else shop(t);
   render(t,fin0?.7:.55,fin0?BGs:'#050308',fin0&&LIGHT);labels();hudFront();if(S.scene==='door')sign();if(S.scene==='mesa')mesaCrisp();
-  if(fin){flares(t,1);const e=reduce?99:t-S.finalT;drawLetter(fin,t-S.typeT,reduce);
-    if(e>fin.done+1&&$('end').hidden){$('end').hidden=false}}
+  if(fin){flares(t,1);const e=reduce?99:t-S.finalT;if(reduce||t>S.typeT-.2)drawLetter(fin,t-S.typeT,reduce);
+    if(e>fin.done+2.2&&$('end').hidden){$('end').hidden=false}}
   else flares(t,S.scene==='door'?.35:.25);
   card();
   const fa=clamp(1-(t-S.fadeT)/.7,0,1);if(fa>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(5,3,8,${fa})`;ctx.fillRect(0,0,W,H)}}
@@ -654,7 +656,7 @@ function shareURL(){const o={f:S.bq.map(k=>FL.findIndex(x=>x.id===k).toString(36
 function readGift(){try{const m=/^#r=([\w-]+)$/.exec(location.hash||'');if(!m)return false;const o=JSON.parse(ub64(m[1])),hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
   const f=String(o.f||'').split('').map(c=>FL[parseInt(c,36)]).filter(Boolean).map(x=>x.id).slice(0,30);if(!f.length)return false;
   S.view=true;S.bq=f;S.paper=PAPERS[o.p]||hx(o.p)?String(o.p).toLowerCase():'kraft';S.ribbon=RIBS[o.r]||hx(o.r)?String(o.r).toLowerCase():'dorada';S.bg=hx(o.g)?o.g.toLowerCase():'#050308';S.letter=typeof o.l==='string'?o.l.slice(0,240):'';return true}catch(e){return false}}
-function startView(){document.body.classList.add('viewer');setBg(S.bg);dots();show('final');S.finalT=performance.now()/1000;S.typeT=S.finalT+doneAt(S.bq.length)+.4;const n=S.bq.length;$('sum').textContent=`Te enviaron un ramo de ${n} ${n==1?'flor':'flores'}.`;$('back').textContent='Arma tu propio ramo';live('Alguien armó este ramo para ti')}
+function startView(){S.stg=clamp(10/Math.max(1,S.bq.length),.3,.6);document.body.classList.add('viewer');setBg(S.bg);dots();show('final');S.finalT=performance.now()/1000;S.typeT=S.finalT+doneAt(S.bq.length)+1.9;const n=S.bq.length;$('sum').textContent=`Te enviaron un ramo de ${n} ${n==1?'flor':'flores'}.`;$('back').textContent='Arma tu propio ramo';live('Alguien armó este ramo para ti')}
 function leaveView(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}location.reload()}
 async function shareLink(){const url=shareURL(),em=$('emsg');$('shareurl').value=url;$('sharebox').hidden=false;
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Un ramo para ti',text:'Te armé un ramo en Lienzo Botánico',url});em.textContent='Listo: quien abra el enlace verá tu ramo armándose.';return}}catch(e){if(e&&e.name==='AbortError')return}
