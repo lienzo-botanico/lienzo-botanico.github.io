@@ -305,17 +305,21 @@ function petCat(m){const now=performance.now()/1000;if(CAT.pet<.15&&CAT.pet+m*.0
 function catStep(t){const dt=Math.min(.1,t-(CAT.last||t));CAT.last=t;if(t-CAT.petT>.4)CAT.pet=Math.max(0,CAT.pet-dt*.55);purr(CAT.pet);if(S.scene==='door'&&!S.enterT){CAT.x=-.5;CAT.z=-.18;CAT.dir=0;CAT.mode='sit';CAT.until=t+1.5;return}if(reduce)return;
   if(CAT.mode==='walk'){const dx=CAT.tx-CAT.x,dz=CAT.tz-CAT.z,d=Math.hypot(dx,dz);if(d<.05){CAT.mode='sit';CAT.until=t+2+Math.random()*4}else{const v=Math.min(d,.32*dt);CAT.x+=dx/d*v;CAT.z+=dz/d*v;CAT.dir=Math.atan2(dz,dx);CAT.ph+=dt*9}}
   else if(t>CAT.until){CAT.mode='walk';CAT.tx=(Math.random()-.5)*.8;CAT.tz=clamp(cam.z+2.2+Math.random()*3.5,.6,LEN-1.6)}}
-function drawCat(t){let[sx,sy,sc,rz]=proj(CAT.x,0,CAT.z);if(rz<NEAR+.2)return null;const Lc=.44*sc,pz=CAT.pet>.15;if(pz&&!reduce)sx+=Math.sin(t*80)*Lc*.012*CAT.pet;const a=proj(CAT.x+Math.cos(CAT.dir)*.1,0,CAT.z+Math.sin(CAT.dir)*.1),f=a[0]>=sx?1:-1,o='#ff9a3c',d='#c85e14',sit=CAT.mode!=='walk',tw=Math.sin(t*3)*.25;
-  if(sit){P(E(sx,sy-Lc*.32,Lc*.24,Lc*.34),rg(sx,sy-Lc*.4,Lc*.36,[[0,'#ffc07a'],[1,o]]));P(E(sx+f*Lc*.06,sy-Lc*.28,Lc*.1,Lc*.2),'#fff4e8');
-    L(c=>{c.moveTo(sx-f*Lc*.15,sy-Lc*.04);c.quadraticCurveTo(sx-f*Lc*.5,sy,sx-f*Lc*(.42+tw*.2),sy-Lc*.22)},o,0,Math.max(cw*.6,Lc*.08));
-    var hx=sx+f*Lc*.04,hy=sy-Lc*.72}
-  else{const st=Math.sin(CAT.ph);for(const[lx,ph]of[[.28,0],[.18,Math.PI],[-.22,Math.PI],[-.32,0]])L(LN([sx+f*Lc*lx,sy-Lc*.3,sx+f*Lc*(lx+Math.sin(CAT.ph+ph)*.07),sy]),d,0,Math.max(cw*.5,Lc*.06));
-    P(E(sx,sy-Lc*.36,Lc*.42,Lc*.17),rg(sx,sy-Lc*.42,Lc*.42,[[0,'#ffc07a'],[1,o]]));for(let k=-1;k<=1;k++)L(LN([sx+k*Lc*.14,sy-Lc*.5,sx+k*Lc*.14+f*Lc*.04,sy-Lc*.24]),d,0,Math.max(cw*.4,Lc*.04));
-    L(c=>{c.moveTo(sx-f*Lc*.4,sy-Lc*.42);c.quadraticCurveTo(sx-f*Lc*.62,sy-Lc*(.7+st*.05),sx-f*Lc*(.55+tw*.15),sy-Lc*.88)},o,0,Math.max(cw*.6,Lc*.08));var hx=sx+f*Lc*.44,hy=sy-Lc*.56}
-  P(E(hx,hy,Lc*.16,Lc*.14),rg(hx,hy,Lc*.17,[[0,'#ffc890'],[1,o]]));for(const e of[-1,1])P(PL([hx+e*Lc*.13,hy-Lc*.06,hx+e*Lc*.1,hy-Lc*.24,hx+e*Lc*.02,hy-Lc*.11]),o);
-  for(const e of[-1,1]){if(pz)L(c=>{c.arc(hx+e*Lc*.06+f*Lc*.02,hy-Lc*.005,Lc*.03,Math.PI*1.1,Math.PI*1.9)},'#3a1a08',0,Math.max(1,Lc*.02));else P(E(hx+e*Lc*.06+f*Lc*.02,hy-Lc*.01,Lc*.025,Lc*.03),'#1a3a10')}
-  if(pz)for(let k=0;k<3;k++){const ph=(t*.55+k/3)%1,x2=sx+(k-1)*Lc*.3+Math.sin(ph*6+k)*Lc*.05,y2=hy-Lc*(.25+ph*.9),r2=Lc*.07*(1-ph*.3)*CAT.pet;X.globalAlpha=1-ph;P(c=>{c.moveTo(x2,y2+r2*1.2);c.bezierCurveTo(x2-r2*1.6,y2,x2-r2*.9,y2-r2*1.1,x2,y2-r2*.35);c.bezierCurveTo(x2+r2*.9,y2-r2*1.1,x2+r2*1.6,y2,x2,y2+r2*1.2)},'#ff4f8a');X.globalAlpha=1}P(E(hx+f*Lc*.06,hy+Lc*.05,Lc*.02,Lc*.015),'#ff7a9a');
-  return{x0:sx-Lc*.6,y0:hy-Lc*.3,x1:sx+Lc*.6,y1:sy,cx:sx,top:hy-Lc*.3}}
+function drawCat(t){let[sx,sy,sc,rz]=proj(CAT.x,0,CAT.z);if(rz<NEAR+.2)return null;const Lc=.44*sc,pz=CAT.pet>.15;if(pz&&!reduce)sx+=Math.sin(t*80)*Lc*.012*CAT.pet;const a=proj(CAT.x+Math.cos(CAT.dir)*.1,0,CAT.z+Math.sin(CAT.dir)*.1),f=a[0]>=sx?1:-1,o='#ff9a3c',d='#c85e14',cream='#fff4e8',sit=CAT.mode!=='walk',tw=Math.sin(t*3)*.25;let hx,hy,Hc;
+  if(sit){const s=Lc*.8;
+    L(c=>{c.moveTo(sx-f*s*.22,sy-s*.07);c.quadraticCurveTo(sx-f*s*.8,sy+s*.01,sx-f*s*(.64+tw*.12),sy-s*.48)},o,0,Math.max(cw*.7,s*.13));
+    P(E(sx,sy-s*.42,s*.38,s*.44),rg(sx,sy-s*.55,s*.5,[[0,'#ffc07a'],[1,o]]));P(E(sx+f*s*.04,sy-s*.38,s*.17,s*.3),cream);
+    for(const e of[-1,1])P(E(sx+e*s*.15,sy-s*.045,s*.11,s*.06),cream);hx=sx+f*s*.03;hy=sy-s*.95;Hc=Lc*1.34}
+  else{const st=Math.sin(CAT.ph);for(const[lx,ph]of[[.28,0],[.18,Math.PI],[-.22,Math.PI],[-.32,0]])L(LN([sx+f*Lc*lx,sy-Lc*.3,sx+f*Lc*(lx+Math.sin(CAT.ph+ph)*.07),sy]),d,0,Math.max(cw*.55,Lc*.075));
+    P(E(sx,sy-Lc*.37,Lc*.43,Lc*.2),rg(sx,sy-Lc*.43,Lc*.43,[[0,'#ffc07a'],[1,o]]));P(E(sx+f*Lc*.08,sy-Lc*.3,Lc*.22,Lc*.08),cream);for(let k=-1;k<=1;k++)L(LN([sx+k*Lc*.14,sy-Lc*.53,sx+k*Lc*.14+f*Lc*.04,sy-Lc*.27]),d,0,Math.max(cw*.4,Lc*.04));
+    L(c=>{c.moveTo(sx-f*Lc*.4,sy-Lc*.42);c.quadraticCurveTo(sx-f*Lc*.62,sy-Lc*(.7+st*.05),sx-f*Lc*(.55+tw*.15),sy-Lc*.88)},o,0,Math.max(cw*.6,Lc*.09));hx=sx+f*Lc*.44;hy=sy-Lc*.58;Hc=Lc*1.15}
+  for(const e of[-1,1]){P(PL([hx+e*Hc*.14,hy-Hc*.04,hx+e*Hc*.12,hy-Hc*.25,hx+e*Hc*.02,hy-Hc*.12]),o);P(PL([hx+e*Hc*.12,hy-Hc*.08,hx+e*Hc*.11,hy-Hc*.19,hx+e*Hc*.05,hy-Hc*.11]),'#ffb0a0')}
+  P(E(hx,hy,Hc*.17,Hc*.145),rg(hx,hy,Hc*.18,[[0,'#ffc890'],[1,o]]));P(E(hx+f*Hc*.015,hy+Hc*.055,Hc*.085,Hc*.055),cream);
+  for(const e of[-1,1]){const ex=hx+e*Hc*.065+f*Hc*.015,ey=hy-Hc*.015;if(pz)L(c=>{c.arc(ex,ey+Hc*.005,Hc*.03,Math.PI*1.1,Math.PI*1.9)},'#3a1a08',0,Math.max(1,Hc*.02));else{P(E(ex,ey,Hc*.032,Hc*.038),'#2f7a24');P(E(ex+Hc*.01,ey-Hc*.013,Hc*.011,Hc*.011),'#ffffff')}
+    P(E(hx+e*Hc*.11+f*Hc*.01,hy+Hc*.04,Hc*.028,Hc*.016),'rgba(255,120,140,.55)')}
+  if(pz)for(let k=0;k<3;k++){const ph=(t*.55+k/3)%1,x2=sx+(k-1)*Lc*.3+Math.sin(ph*6+k)*Lc*.05,y2=hy-Lc*(.25+ph*.9),r2=Lc*.07*(1-ph*.3)*CAT.pet;X.globalAlpha=1-ph;P(c=>{c.moveTo(x2,y2+r2*1.2);c.bezierCurveTo(x2-r2*1.6,y2,x2-r2*.9,y2-r2*1.1,x2,y2-r2*.35);c.bezierCurveTo(x2+r2*.9,y2-r2*1.1,x2+r2*1.6,y2,x2,y2+r2*1.2)},'#ff4f8a');X.globalAlpha=1}
+  P(E(hx+f*Hc*.02,hy+Hc*.035,Hc*.022,Hc*.016),'#ff7a9a');
+  return{x0:sx-Lc*.6,y0:hy-Hc*.3,x1:sx+Lc*.6,y1:sy,cx:sx,top:hy-Hc*.28}}
 function station(k,x,y,s,t,hv,id,kind,pc){const f=FD[k],q=lrng(id*131+7),heads=[];
   const n=f.h,pat=f.g?[[-.3,1.25],[0,1.4],[.3,1.25]]:[[-.55,1.05],[.55,1.1],[0,1.25],[-.3,1.85],[.32,1.95]];
   for(let j=0;j<n;j++){const o=pat[j]||[0,1.5];heads.push([x+o[0]*s+(q()-.5)*s*.08,y-o[1]*s,f.g?o[0]*.6:q()*TAU])}
