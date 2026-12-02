@@ -16,7 +16,7 @@
    LAYOUT one canvas fills the window; a hover card floats by each flower; your bouquet tray rests at the bottom */
 html,body{margin:0;height:100%;background:#050308;overflow:hidden;color:#f6eee8;font:15px/1.45 Manrope,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 button{font:700 15px Manrope,system-ui,sans-serif;color:#f6eee8;background:rgba(255,255,255,.06);border:1px solid rgba(255,240,230,.28);border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer;backdrop-filter:blur(6px)}
 button:hover{background:rgba(255,255,255,.14)}
 button:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
@@ -294,11 +294,15 @@ function house(t){const zB=Math.max(-.2,cam.z-3),zE=LEN-1.2;
 /* the shop cat wanders, sits, and answers when you touch it */
 const CAT={x:.1,z:2.6,dir:0,mode:'sit',until:3,tx:0,tz:0,ph:0,last:0,meowT:-9,pet:0,petT:-9,hov:false};
 let AC=null,PG=null;
-function purr(level){try{if(!AC){if(level<=0)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l2=0;for(let i=0;i<n;i++){l2=(l2+.02*(Math.random()*2-1))/1.02;d[i]=l2*3.5}
-  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=360;const am=AC.createGain();am.gain.value=.5;const lfo=AC.createOscillator();lfo.frequency.value=24;const lfg=AC.createGain();lfg.gain.value=.5;lfo.connect(lfg);lfg.connect(am.gain);PG=AC.createGain();PG.gain.value=0;src.connect(lp);lp.connect(am);am.connect(PG);PG.connect(AC.destination);src.start();lfo.start()}
-  if(AC.state==='suspended'&&level>0)AC.resume();const tt=AC.currentTime,br=.55+.45*Math.sin(tt*Math.PI*2/1.7);PG.gain.setTargetAtTime(level*br*.55,tt,.08)}catch(e){}}
+/* phones only let sound start inside a tap: the purr is prepared (silent) on the first touch, then only its volume changes */
+function initAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l2=0;for(let i=0;i<n;i++){l2=(l2+.02*(Math.random()*2-1))/1.02;d[i]=l2*3.5}
+  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;const am=AC.createGain();am.gain.value=.5;const lfo=AC.createOscillator();lfo.frequency.value=24;const lfg=AC.createGain();lfg.gain.value=.5;lfo.connect(lfg);lfg.connect(am.gain);PG=AC.createGain();PG.gain.value=0;src.connect(lp);lp.connect(am);am.connect(PG);PG.connect(AC.destination);src.start();lfo.start()}
+  if(AC.state!=='running')AC.resume()}catch(e){}}
+for(const ev of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(ev,initAudio,{capture:true,passive:true});
+function purr(level){try{if(!AC||!PG)return;if(AC.state!=='running'&&level>0)AC.resume();const tt=AC.currentTime,br=.55+.45*Math.sin(tt*Math.PI*2/1.7);PG.gain.setTargetAtTime(level*br*.85,tt,.08)}catch(e){}}
 function petCat(m){const now=performance.now()/1000;if(CAT.pet<.15&&CAT.pet+m*.012>=.15)live('Pistacho ronronea');CAT.pet=Math.min(1,CAT.pet+m*.012);CAT.petT=now;if(CAT.mode==='walk')CAT.mode='sit';CAT.until=Math.max(CAT.until,now+3)}
-function catStep(t){const dt=Math.min(.1,t-(CAT.last||t));CAT.last=t;if(t-CAT.petT>.4)CAT.pet=Math.max(0,CAT.pet-dt*1.2);purr(CAT.pet);if(S.scene==='door'&&!S.enterT){CAT.x=-.5;CAT.z=-.18;CAT.dir=0;CAT.mode='sit';CAT.until=t+1.5;return}if(reduce)return;
+function catStep(t){const dt=Math.min(.1,t-(CAT.last||t));CAT.last=t;if(t-CAT.petT>.4)CAT.pet=Math.max(0,CAT.pet-dt*.55);purr(CAT.pet);if(S.scene==='door'&&!S.enterT){CAT.x=-.5;CAT.z=-.18;CAT.dir=0;CAT.mode='sit';CAT.until=t+1.5;return}if(reduce)return;
   if(CAT.mode==='walk'){const dx=CAT.tx-CAT.x,dz=CAT.tz-CAT.z,d=Math.hypot(dx,dz);if(d<.05){CAT.mode='sit';CAT.until=t+2+Math.random()*4}else{const v=Math.min(d,.32*dt);CAT.x+=dx/d*v;CAT.z+=dz/d*v;CAT.dir=Math.atan2(dz,dx);CAT.ph+=dt*9}}
   else if(t>CAT.until){CAT.mode='walk';CAT.tx=(Math.random()-.5)*.8;CAT.tz=clamp(cam.z+2.2+Math.random()*3.5,.6,LEN-1.6)}}
 function drawCat(t){let[sx,sy,sc,rz]=proj(CAT.x,0,CAT.z);if(rz<NEAR+.2)return null;const Lc=.44*sc,pz=CAT.pet>.15;if(pz&&!reduce)sx+=Math.sin(t*80)*Lc*.012*CAT.pet;const a=proj(CAT.x+Math.cos(CAT.dir)*.1,0,CAT.z+Math.sin(CAT.dir)*.1),f=a[0]>=sx?1:-1,o='#ff9a3c',d='#c85e14',sit=CAT.mode!=='walk',tw=Math.sin(t*3)*.25;
@@ -587,7 +591,7 @@ const onBasket=(x,y)=>BASKR&&x>=BASKR.x0&&x<=BASKR.x1&&y>=BASKR.y0&&y<=BASKR.y1;
 cv.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;kb=null;kbMode=false;if(S.scene==='mesa'){MHOV=mesaHit(mx,my);cv.style.cursor=MHOV?'pointer':'default';return}if(S.scene!=='shop'&&S.scene!=='door')return;CAT.hov=onCat(mx,my);if(CAT.hov){petCat(Math.hypot(e.movementX||0,e.movementY||0));hover=null;cv.style.cursor='grab';return}if(S.scene!=='shop'){cv.style.cursor='pointer';return}if(onBasket(mx,my)){hover='basket';cv.style.cursor='pointer';return}const h=hitAt(mx,my);hover=h?h.id:null;cv.style.cursor=h?'pointer':'default'});
 cv.addEventListener('pointerleave',()=>{hover=null;mx=my=-1});
 let drag=null;
-cv.addEventListener('pointerdown',e=>{if((S.scene==='shop'||S.scene==='door')&&onCat(e.clientX,e.clientY)){drag=null;petCat(20);return}if(S.scene==='shop')drag={x:e.clientX,y:e.clientY,z:tgt.z,yaw:tgt.yaw,moved:false}});
+cv.addEventListener('pointerdown',e=>{if((S.scene==='shop'||S.scene==='door')&&onCat(e.clientX,e.clientY)){drag=null;petCat(45);return}if(S.scene==='shop')drag={x:e.clientX,y:e.clientY,z:tgt.z,yaw:tgt.yaw,moved:false}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=drag.y-e.clientY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(drag.moved){tgt.yaw=clamp(drag.yaw-dx*.005,-1.3,1.3);tgt.z=clamp(drag.z+dy*.012,.3,LEN-2.4)}});
 addEventListener('pointerup',()=>{setTimeout(()=>{drag=null},0)});
 cv.addEventListener('click',e=>{if(S.scene==='mesa'){mesaClick(e.clientX,e.clientY);return}if(S.scene==='door'){if(onCat(e.clientX,e.clientY)){CAT.meowT=performance.now()/1000;petCat(25);return}return enter()}if(S.scene==='shop'&&onBasket(e.clientX,e.clientY)&&!(drag&&drag.moved)){$('bpanel').hidden=!$('bpanel').hidden;return}if(S.scene!=='shop'||(drag&&drag.moved))return;if(CATR&&e.clientX>=CATR.x0&&e.clientX<=CATR.x1&&e.clientY>=CATR.y0&&e.clientY<=CATR.y1){CAT.meowT=performance.now()/1000;CAT.mode='sit';CAT.until=CAT.meowT+4;petCat(25);return}const h=hitAt(e.clientX,e.clientY);if(h){if(h.rm!=null)takeRamo(h.rm);else take(h.k)}});
