@@ -392,7 +392,7 @@ const LOOP=6,FPS=30;
 const MAMI='Mami,\npara ti que te mereces todos los formatos de flores en el mundo';
 const OLDL='Para ti,\nporque cada flor de este ramo\nme hizo pensar en tu sonrisa.\n\n<3';
 const S={bg:'#050308',anim:false,busy:false,ribbon:'beige',scene:'door',enterT:0,fadeT:-9,finalT:0,typeT:0,bq:[],paper:'sin',fl:[],snap:false,letter:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'Mami,\npara ti que te mereces todos los formatos de flores en el mundo':''};
-try{const o=JSON.parse(localStorage.getItem('filamento-v5')||'null');if(o&&Array.isArray(o.b)){S.bq=o.b.filter(k=>FD[k]).slice(0,30);const hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/.test(v);if(PAPERS[o.p]||hx(o.p))S.paper=o.p;if(RIBS[o.r]||hx(o.r))S.ribbon=o.r;if(/^#[0-9a-f]{6}$/i.test(o.g||''))S.bg=o.g.toLowerCase();if(typeof o.l==='string'&&o.l!==OLDL&&o.l!==MAMI)S.letter=o.l.slice(0,240)}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('filamento-v5')||'null');if(o&&Array.isArray(o.b)){/* cada visita empieza con la canasta y la carta vacías */const hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/.test(v);if(PAPERS[o.p]||hx(o.p))S.paper=o.p;if(RIBS[o.r]||hx(o.r))S.ribbon=o.r;if(/^#[0-9a-f]{6}$/i.test(o.g||''))S.bg=o.g.toLowerCase();}}catch(e){}
 const save=()=>{if(S.view)return;try{localStorage.setItem('filamento-v5',JSON.stringify({b:S.bq,p:S.paper,l:S.letter,r:S.ribbon,g:S.bg}))}catch(e){}};
 const live=m=>{$('live').textContent=m};
 const total=()=>S.bq.reduce((s,k)=>s+FD[k].p,0)+(S.bq.length?6000:0);
